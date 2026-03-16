@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - SWOT โรงเรียนคลองลานวิทยา</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --primary: #0057A8;
+    --primary-light: #1a6fc4;
+    --primary-dark: #003d7a;
+    --primary-bg: #e8f1fb;
+    --accent: #0099cc;
+    --accent2: #00c4a7;
+    --text: #1a2332;
+    --text-muted: #5a6a7e;
+    --border: #c8d8ed;
+    --card-bg: #ffffff;
+    --page-bg: #f0f5fb;
+    --success: #00a86b;
+    --warning: #f59e0b;
+    --error: #e53e3e;
+    --shadow: 0 2px 16px rgba(0,87,168,0.10);
+    --shadow-lg: 0 8px 40px rgba(0,87,168,0.16);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --sidebar-w: 240px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Sarabun', sans-serif; background: var(--page-bg); color: var(--text); min-height: 100vh; }
+
+  /* LOGIN */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--accent) 100%);
+    padding: 20px;
+  }
+  .login-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  .login-logo {
+    width: 72px; height: 72px;
+    background: var(--primary-bg);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: var(--primary);
+    border: 3px solid var(--primary);
+  }
+  .login-card h2 { font-family: 'Prompt', sans-serif; color: var(--primary); font-size: 20px; margin-bottom: 6px; }
+  .login-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 24px; }
+  .login-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-family: 'Sarabun', sans-serif;
+    margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+  .login-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,87,168,0.1); }
+  .btn-login {
+    width: 100%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    border: none;
+    padding: 13px;
+    font-size: 16px;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-login:hover { opacity: 0.9; transform: translateY(-1px); }
+  .login-err { color: var(--error); font-size: 13px; margin-top: 10px; display: none; }
+  .login-err.show { display: block; }
+
+  /* MAIN LAYOUT */
+  #admin-screen { display: none; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    z-index: 200;
+    transition: transform 0.3s;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .sidebar-logo .s-name { font-family: 'Prompt', sans-serif; font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .sidebar-logo .s-sub { font-size: 11px; opacity: 0.75; margin-top: 3px; }
+  .sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-size: 14px;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.1); }
+  .nav-item.active { background: rgba(255,255,255,0.15); border-left-color: #7dd3fc; font-weight: 600; }
+  .nav-icon { font-size: 16px; opacity: 0.9; }
+  .nav-section-title {
+    padding: 14px 20px 6px;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    opacity: 0.6;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    font-size: 12px;
+    opacity: 0.7;
+  }
+
+  /* MAIN CONTENT */
+  .main-content {
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
+    transition: margin-left 0.3s;
+  }
+  .topbar {
+    background: white;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 8px rgba(0,87,168,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    gap: 12px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: var(--primary);
+    padding: 4px;
+  }
+  .topbar h2 { font-family: 'Prompt', sans-serif; font-size: 17px; color: var(--primary); }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .btn-refresh {
+    background: var(--primary-bg);
+    color: var(--primary);
+    border: 1.5px solid var(--border);
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-refresh:hover { background: var(--primary); color: white; }
+  .btn-logout {
+    background: none;
+    color: var(--text-muted);
+    border: 1.5px solid var(--border);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-logout:hover { color: var(--error); border-color: var(--error); }
+
+  .content-area { padding: 24px; }
+
+  /* TAB VIEWS */
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+
+  /* STAT CARDS */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px 18px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--primary);
+    transition: transform 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card.strength { border-top-color: #22c55e; }
+  .stat-card.weakness { border-top-color: #ef4444; }
+  .stat-card.opportunity { border-top-color: #3b82f6; }
+  .stat-card.threat { border-top-color: #f59e0b; }
+  .stat-num { font-family: 'Prompt', sans-serif; font-size: 32px; font-weight: 700; color: var(--primary); line-height: 1; }
+  .stat-card.strength .stat-num { color: #15803d; }
+  .stat-card.weakness .stat-num { color: #b91c1c; }
+  .stat-card.opportunity .stat-num { color: #1d4ed8; }
+  .stat-card.threat .stat-num { color: #b45309; }
+  .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 6px; font-weight: 500; }
+  .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  /* CHART GRID */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+  @media (max-width: 780px) { .chart-grid { grid-template-columns: 1fr; } }
+  .chart-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .chart-card h3 { font-family: 'Prompt', sans-serif; color: var(--primary); margin-bottom: 16px; font-size: 15px; }
+  .chart-wrap { position: relative; height: 280px; }
+  .chart-wrap-radar { position: relative; height: 340px; }
+
+  /* TABLE */
+  .table-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .table-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .table-header h3 { font-family: 'Prompt', sans-serif; color: var(--primary); font-size: 15px; }
+  .table-search {
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    width: 200px;
+    transition: border-color 0.2s;
+  }
+  .table-search:focus { outline: none; border-color: var(--primary); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: var(--primary-bg);
+    color: var(--primary);
+    padding: 11px 14px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  td { padding: 10px 14px; font-size: 13px; border-bottom: 1px solid var(--page-bg); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--primary-bg); }
+  .badge-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .pill-s { background: #dcfce7; color: #15803d; }
+  .pill-w { background: #fee2e2; color: #b91c1c; }
+  .pill-o { background: #dbeafe; color: #1d4ed8; }
+  .pill-t { background: #fef3c7; color: #b45309; }
+
+  /* DETAIL MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    backdrop-filter: blur(3px);
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: white;
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 680px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-head {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 1;
+  }
+  .modal-head h3 { font-family: 'Prompt', sans-serif; color: var(--primary); font-size: 17px; }
+  .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-muted); padding: 4px; }
+  .modal-body { padding: 22px 24px; }
+  .modal-section { margin-bottom: 18px; }
+  .modal-section-title { font-weight: 700; font-size: 13px; color: var(--primary); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1.5px solid var(--primary-bg); text-transform: uppercase; letter-spacing: 0.5px; }
+  .modal-row { display: flex; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+  .modal-key { color: var(--text-muted); min-width: 140px; flex-shrink: 0; }
+  .modal-val { color: var(--text); font-weight: 500; }
+  .detail-text { font-size: 12.5px; color: var(--text-muted); background: var(--page-bg); padding: 8px 10px; border-radius: 6px; margin-top: 4px; }
+
+  /* COMPARE SECTION */
+  .compare-controls {
+    background: white;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .compare-controls label { font-size: 14px; font-weight: 600; color: var(--text); }
+  .compare-select {
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    min-width: 180px;
+    transition: border-color 0.2s;
+  }
+  .compare-select:focus { outline: none; border-color: var(--primary); }
+  .btn-compare {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 9px 20px;
+    border-radius: var(--radius-sm);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-compare:hover { opacity: 0.88; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+  .empty-state p { font-size: 15px; margin-bottom: 6px; }
+  .empty-state small { font-size: 13px; }
+
+  /* LOADING */
+  .loading-overlay { position: fixed; inset: 0; background: rgba(0,87,168,0.35); display: none; align-items: center; justify-content: center; z-index: 500; backdrop-filter: blur(3px); }
+  .loading-overlay.show { display: flex; }
+  .loading-box { background: white; border-radius: var(--radius); padding: 32px 44px; text-align: center; box-shadow: var(--shadow-lg); }
+  .spinner { width: 44px; height: 44px; border: 4px solid var(--primary-bg); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 14px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-box p { font-family: 'Prompt', sans-serif; color: var(--primary); font-weight: 600; }
+
+  /* RESPONSIVE */
+  @media (max-width: 760px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main-content { margin-left: 0; }
+    .menu-toggle { display: block; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .content-area { padding: 16px; }
+    .table-header { flex-direction: column; align-items: flex-start; }
+    .table-search { width: 100%; }
+  }
+  @media (max-width: 400px) { .stat-grid { grid-template-columns: 1fr 1fr; } }
+
+  /* SIDEBAR OVERLAY */
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 150; }
+  .sidebar-overlay.show { display: block; }
+
+  /* EXPORT BTN */
+  .btn-export {
+    background: #16a34a;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: opacity 0.2s;
+  }
+  .btn-export:hover { opacity: 0.88; }
+
+  /* ROLE BADGE */
+  .role-label {
+    display: inline-block;
+    padding: 3px 8px;
+    background: var(--primary-bg);
+    color: var(--primary);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* PAGINATION */
+  .pagination { display: flex; gap: 6px; justify-content: center; padding: 14px; }
+  .page-btn { padding: 6px 12px; border: 1.5px solid var(--border); border-radius: 6px; background: white; cursor: pointer; font-size: 13px; transition: all 0.2s; }
+  .page-btn:hover, .page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">คว.</div>
+    <h2>ระบบผู้ดูแลระบบ</h2>
+    <p>โรงเรียนคลองลานวิทยา<br>SWOT Analysis Dashboard</p>
+    <input type="text" class="login-input" id="loginUser" placeholder="ชื่อผู้ใช้" autocomplete="username">
+    <input type="password" class="login-input" id="loginPass" placeholder="รหัสผ่าน" autocomplete="current-password"
+           onkeydown="if(event.key==='Enter') doLogin()">
+    <button class="btn-login" onclick="doLogin()">เข้าสู่ระบบ</button>
+    <div class="login-err" id="loginErr">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
+    <div style="margin-top:18px;font-size:12px;color:var(--text-muted);">
+      <a href="index.html" style="color:var(--primary);text-decoration:none;">กลับหน้าแบบสอบถาม</a>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-screen">
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="s-name">โรงเรียนคลองลานวิทยา</div>
+      <div class="s-sub">SWOT Admin Dashboard</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">เมนูหลัก</div>
+      <div class="nav-item active" onclick="showTab('tab-overview', this)">
+        <span class="nav-icon">&#9632;</span> ภาพรวมทั้งหมด
+      </div>
+      <div class="nav-item" onclick="showTab('tab-radar', this)">
+        <span class="nav-icon">&#9670;</span> กราฟ Radar เปรียบเทียบ
+      </div>
+      <div class="nav-item" onclick="showTab('tab-responses', this)">
+        <span class="nav-icon">&#9679;</span> ข้อมูลผู้ตอบ
+      </div>
+      <div class="nav-item" onclick="showTab('tab-details', this)">
+        <span class="nav-icon">&#9656;</span> รายละเอียดคำตอบ
+      </div>
+      <div class="nav-section-title">เครื่องมือ</div>
+      <div class="nav-item" onclick="showTab('tab-suggest', this)">
+        <span class="nav-icon">&#9642;</span> ข้อเสนอแนะ
+      </div>
+    </nav>
+    <div class="sidebar-footer">งานนโยบายและแผน</div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">&#9776;</button>
+        <h2 id="topbarTitle">ภาพรวมทั้งหมด</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-refresh" onclick="loadData()">รีเฟรชข้อมูล</button>
+        <button class="btn-export" onclick="exportCSV()">Export CSV</button>
+        <button class="btn-logout" onclick="logout()">ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <!-- OVERVIEW TAB -->
+      <div class="tab-view active" id="tab-overview">
+        <div class="stat-grid" id="statGrid">
+          <div class="stat-card"><div class="stat-num" id="stat-total">-</div><div class="stat-label">ผู้ตอบแบบสอบถามทั้งหมด</div></div>
+          <div class="stat-card strength"><div class="stat-num" id="stat-s">-</div><div class="stat-label">จุดแข็ง (avg ต่อคน)</div></div>
+          <div class="stat-card weakness"><div class="stat-num" id="stat-w">-</div><div class="stat-label">จุดอ่อน (avg ต่อคน)</div></div>
+          <div class="stat-card opportunity"><div class="stat-num" id="stat-o">-</div><div class="stat-label">โอกาส (avg ต่อคน)</div></div>
+          <div class="stat-card threat"><div class="stat-num" id="stat-t">-</div><div class="stat-label">อุปสรรค (avg ต่อคน)</div></div>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3>สัดส่วนคะแนนเฉลี่ย SWOT (%)</h3>
+            <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>สัดส่วนผู้ตอบแยกตามสถานะ</h3>
+            <div class="chart-wrap"><canvas id="doughnutChart"></canvas></div>
+          </div>
+        </div>
+        <div class="chart-card" style="margin-bottom:24px;">
+          <h3>Radar SWOT เฉลี่ยทุกคน</h3>
+          <div class="chart-wrap-radar" style="max-width:420px;margin:0 auto;">
+            <canvas id="overviewRadar"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- RADAR COMPARE TAB -->
+      <div class="tab-view" id="tab-radar">
+        <div class="compare-controls">
+          <label>เปรียบเทียบตามกลุ่ม:</label>
+          <select class="compare-select" id="compareType" onchange="updateCompareChart()">
+            <option value="all">ทุกคน (เฉลี่ยรวม)</option>
+            <option value="role">แยกตามสถานะ</option>
+          </select>
+          <select class="compare-select" id="compareRole" style="display:none" onchange="updateCompareChart()">
+          </select>
+          <button class="btn-compare" onclick="updateCompareChart()">อัปเดตกราฟ</button>
+        </div>
+        <div class="chart-card">
+          <h3 id="radarCompareTitle">Radar SWOT - ทุกคน</h3>
+          <div class="chart-wrap-radar" style="max-width:500px;margin:0 auto;">
+            <canvas id="compareRadar"></canvas>
+          </div>
+        </div>
+        <div class="chart-card" style="margin-top:18px;">
+          <h3>เปรียบเทียบ Radar แยกแต่ละสถานะ</h3>
+          <div class="chart-wrap-radar" style="max-width:500px;margin:0 auto;">
+            <canvas id="multiRadar"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESPONSES TAB -->
+      <div class="tab-view" id="tab-responses">
+        <div class="table-card">
+          <div class="table-header">
+            <h3>รายการผู้ตอบแบบสอบถาม</h3>
+            <input type="text" class="table-search" id="tableSearch" placeholder="ค้นหาชื่อ/อีเมล..." oninput="filterTable()">
+          </div>
+          <div class="table-wrap">
+            <table id="responseTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>วันที่</th>
+                  <th>ชื่อ-นามสกุล</th>
+                  <th>อีเมล</th>
+                  <th>สถานะ</th>
+                  <th>S</th><th>W</th><th>O</th><th>T</th>
+                  <th>รายละเอียด</th>
+                </tr>
+              </thead>
+              <tbody id="responseTbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div>
+
+      <!-- DETAILS TAB -->
+      <div class="tab-view" id="tab-details">
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3>รายข้อ - จุดแข็ง (% ที่มี)</h3>
+            <div style="max-height:400px;overflow-y:auto;">
+              <canvas id="detailStrengthChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>รายข้อ - จุดอ่อน (% ที่มี)</h3>
+            <div style="max-height:400px;overflow-y:auto;">
+              <canvas id="detailWeaknessChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>รายข้อ - โอกาส (% ที่มี)</h3>
+            <div style="max-height:200px;overflow-y:auto;">
+              <canvas id="detailOpportunityChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>รายข้อ - อุปสรรค (% ที่มี)</h3>
+            <div style="max-height:200px;overflow-y:auto;">
+              <canvas id="detailThreatChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUGGESTIONS TAB -->
+      <div class="tab-view" id="tab-suggest">
+        <div class="table-card">
+          <div class="table-header"><h3>ข้อเสนอแนะเพิ่มเติม (ตอนที่ 6)</h3></div>
+          <div id="suggestList" style="padding:16px 20px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">รายละเอียด</h3>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <p>กำลังโหลดข้อมูล...</p>
+  </div>
+</div>
+
+<script>
+// ==================== CONFIG ====================
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby5O4KpVVpGMhXqnyaSu26n33Q_x7tkXHnhtPSR5t-1Wifx0992jzinJn3R3bE8zxhIUg/exec';
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'klonglan2026'; // เปลี่ยนรหัสผ่านได้ที่นี่
+
+// ==================== DATA ====================
+let allData = [];
+let filteredData = [];
+let currentPage = 1;
+const PAGE_SIZE = 15;
+
+const SWOT_QUESTIONS = {
+  strength: [
+    { id:'s1', label:'การจัดโครงสร้างบริหาร' },
+    { id:'s2', label:'การสื่อสารในการปฏิบัติงาน' },
+    { id:'s3', label:'คุณภาพผู้เรียน' },
+    { id:'s4', label:'คุณภาพการให้บริการ' },
+    { id:'s5', label:'ความเพียงพอของบุคลากร' },
+    { id:'s6', label:'ความรู้ความเข้าใจบุคลากร' },
+    { id:'s7', label:'เจตคติต่อการทำงาน' },
+    { id:'s8', label:'ทักษะความสามารถบุคลากร' },
+    { id:'s9', label:'การทำงานร่วมกันเป็นทีม' },
+    { id:'s10', label:'ความเพียงพองบประมาณ' },
+    { id:'s11', label:'การใช้งบประมาณคุ้มค่า' },
+    { id:'s12', label:'ความเพียงพอวัสดุอุปกรณ์' },
+    { id:'s13', label:'ความเพียงพออาคารสถานที่' },
+    { id:'s14', label:'ระบบและขั้นตอนการปฏิบัติงาน' }
+  ],
+  weakness: [
+    { id:'w1', label:'การจัดโครงสร้างบริหาร' },
+    { id:'w2', label:'การสื่อสารในการปฏิบัติงาน' },
+    { id:'w3', label:'คุณภาพผู้เรียน' },
+    { id:'w4', label:'คุณภาพการให้บริการ' },
+    { id:'w5', label:'ความเพียงพอของบุคลากร' },
+    { id:'w6', label:'ความรู้ความเข้าใจบุคลากร' },
+    { id:'w7', label:'เจตคติต่อการทำงาน' },
+    { id:'w8', label:'ทักษะความสามารถบุคลากร' },
+    { id:'w9', label:'การทำงานร่วมกันเป็นทีม' },
+    { id:'w10', label:'ความไม่เพียงพองบประมาณ' },
+    { id:'w11', label:'การใช้งบประมาณไม่คุ้มค่า' },
+    { id:'w12', label:'ความไม่เพียงพอวัสดุอุปกรณ์' },
+    { id:'w13', label:'ความไม่เพียงพออาคารสถานที่' },
+    { id:'w14', label:'ระบบและขั้นตอนการปฏิบัติงาน' }
+  ],
+  opportunity: [
+    { id:'o1', label:'คุณลักษณะและแนวโน้มผู้เรียน' },
+    { id:'o2', label:'นโยบายการศึกษาและการเมือง' },
+    { id:'o3', label:'สภาพเศรษฐกิจและแนวโน้ม' },
+    { id:'o4', label:'สภาพแวดล้อมทางสังคม' },
+    { id:'o5', label:'เทคโนโลยีและนวัตกรรม' }
+  ],
+  threat: [
+    { id:'t1', label:'ความเสี่ยงจากคุณลักษณะผู้เรียน' },
+    { id:'t2', label:'ความเสี่ยงด้านการเมืองและนโยบาย' },
+    { id:'t3', label:'ความเสี่ยงด้านเศรษฐกิจ' },
+    { id:'t4', label:'ความเสี่ยงด้านสังคม' },
+    { id:'t5', label:'ความเสี่ยงด้านเทคโนโลยี' }
+  ]
+};
+
+// Chart instances
+let barChart, doughnutChart, overviewRadar, compareRadarChart, multiRadarChart;
+let detailCharts = {};
+
+// ==================== AUTH ====================
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (u === ADMIN_USER && p === ADMIN_PASS) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-screen').style.display = 'block';
+    loadData();
+  } else {
+    document.getElementById('loginErr').classList.add('show');
+    document.getElementById('loginPass').value = '';
+  }
+}
+
+function logout() {
+  document.getElementById('admin-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginErr').classList.remove('show');
+}
+
+// ==================== DATA LOAD ====================
+async function loadData() {
+  document.getElementById('loadingOverlay').classList.add('show');
+  try {
+    if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      allData = generateDemoData();
+    } else {
+      const res = await fetch(SCRIPT_URL + '?action=getData');
+      const json = await res.json();
+      allData = json.data || [];
+    }
+    filteredData = [...allData];
+    renderAll();
+  } catch (e) {
+    console.error(e);
+    allData = generateDemoData();
+    filteredData = [...allData];
+    renderAll();
+  } finally {
+    document.getElementById('loadingOverlay').classList.remove('show');
+  }
+}
+
+function generateDemoData() {
+  const roles = ['ผู้บริหาร','ครูกลุ่มสาระภาษาไทย','ครูกลุ่มสาระคณิตศาสตร์','ครูกลุ่มสาระวิทยาศาสตร์และเทคโนโลยี','ครูกลุ่มสาระสังคมศึกษา ศาสนา และวัฒนธรรม','เจ้าหน้าที่สำนักงาน','นักเรียน','กรรมการสถานศึกษาขั้นพื้นฐาน','กรรมการสภานักเรียน'];
+  const names = ['สมชาย ใจดี','สมหญิง รักเรียน','ประสิทธิ์ มีศิลป์','วิมล ขยันทำ','นภา สวยงาม','กิตติ เชี่ยวชาญ','อรุณ ตั้งใจ','มาลี ช่วยงาน','ชัยยุทธ เก่งมาก','วรรณา ดีใจ','ปรีชา มุ่งมั่น','สุดา รักษาการ','ธนา วิจิตร','ลลิตา ใฝ่ดี','อดิศร สุขสันต์'];
+  return Array.from({length:30}, (_,i) => {
+    const role = roles[i % roles.length];
+    const name = names[i % names.length] + (i > 14 ? ` ${i}` : '');
+    const answers = {};
+    [...SWOT_QUESTIONS.strength,...SWOT_QUESTIONS.weakness,...SWOT_QUESTIONS.opportunity,...SWOT_QUESTIONS.threat].forEach(q => {
+      answers[q.id] = { has: Math.random() > 0.4, detail: Math.random() > 0.5 ? 'มีรายละเอียดเพิ่มเติม' : '' };
+    });
+    const d = new Date(2025, 6+Math.floor(i/5), 1+(i%28));
+    return {
+      timestamp: d.toISOString(),
+      fullname: name,
+      email: `user${i+1}@klonglan.ac.th`,
+      role,
+      answers,
+      suggest1: i%3===0 ? 'จัดกิจกรรมสัมพันธ์ระหว่างครูและนักเรียน' : '',
+      suggest2: i%4===0 ? 'ต้องการให้โรงเรียนพัฒนาด้านเทคโนโลยีมากขึ้น' : '',
+      suggest3: ''
+    };
+  });
+}
+
+// ==================== RENDER ALL ====================
+function renderAll() {
+  renderStats();
+  renderBarChart();
+  renderDoughnut();
+  renderOverviewRadar();
+  renderTable();
+  renderDetailCharts();
+  renderSuggestions();
+  renderCompareRoleSelect();
+  updateCompareChart();
+  renderMultiRadar();
+}
+
+// ==================== STATS ====================
+function calcScore(data) {
+  if (!data.length) return { s:0, w:0, o:0, t:0 };
+  const avg = (group) => {
+    const total = data.reduce((sum, row) => {
+      return sum + SWOT_QUESTIONS[group].filter(q => row.answers[q.id]?.has).length;
+    }, 0);
+    return Math.round((total / data.length) * 10) / 10;
+  };
+  return { s: avg('strength'), w: avg('weakness'), o: avg('opportunity'), t: avg('threat') };
+}
+
+function calcPct(data) {
+  if (!data.length) return { s:0, w:0, o:0, t:0 };
+  const pct = (group) => {
+    const total = data.reduce((sum, row) => {
+      return sum + SWOT_QUESTIONS[group].filter(q => row.answers[q.id]?.has).length;
+    }, 0);
+    const max = SWOT_QUESTIONS[group].length * data.length;
+    return Math.round((total / max) * 100);
+  };
+  return { s: pct('strength'), w: pct('weakness'), o: pct('opportunity'), t: pct('threat') };
+}
+
+function renderStats() {
+  const score = calcScore(filteredData);
+  document.getElementById('stat-total').textContent = filteredData.length;
+  document.getElementById('stat-s').textContent = score.s;
+  document.getElementById('stat-w').textContent = score.w;
+  document.getElementById('stat-o').textContent = score.o;
+  document.getElementById('stat-t').textContent = score.t;
+}
+
+// ==================== CHARTS ====================
+function renderBarChart() {
+  const pct = calcPct(filteredData);
+  const ctx = document.getElementById('barChart').getContext('2d');
+  if (barChart) barChart.destroy();
+  barChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['จุดแข็ง (S)', 'จุดอ่อน (W)', 'โอกาส (O)', 'อุปสรรค (T)'],
+      datasets: [{
+        label: '% ที่มีในแต่ละด้าน',
+        data: [pct.s, pct.w, pct.o, pct.t],
+        backgroundColor: ['rgba(34,197,94,0.75)','rgba(239,68,68,0.75)','rgba(59,130,246,0.75)','rgba(245,158,11,0.75)'],
+        borderColor: ['#16a34a','#dc2626','#2563eb','#d97706'],
+        borderWidth: 2, borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v+'%' } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+function renderDoughnut() {
+  const roleMap = {};
+  filteredData.forEach(r => { roleMap[r.role] = (roleMap[r.role] || 0) + 1; });
+  const labels = Object.keys(roleMap);
+  const vals = Object.values(roleMap);
+  const colors = ['#0057A8','#1a6fc4','#0099cc','#00c4a7','#22c55e','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4'];
+  const ctx = document.getElementById('doughnutChart').getContext('2d');
+  if (doughnutChart) doughnutChart.destroy();
+  doughnutChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: vals, backgroundColor: colors.slice(0, labels.length), borderWidth: 2, borderColor: 'white' }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'right', labels: { font: { family: 'Sarabun', size: 11 }, boxWidth: 14 } } }
+    }
+  });
+}
+
+function renderOverviewRadar() {
+  const pct = calcPct(filteredData);
+  const ctx = document.getElementById('overviewRadar').getContext('2d');
+  if (overviewRadar) overviewRadar.destroy();
+  overviewRadar = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['จุดแข็ง (S)', 'จุดอ่อน (W)', 'โอกาส (O)', 'อุปสรรค (T)'],
+      datasets: [{
+        label: 'เฉลี่ยทุกคน (%)',
+        data: [pct.s, pct.w, pct.o, pct.t],
+        backgroundColor: 'rgba(0,87,168,0.15)',
+        borderColor: '#0057A8',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#0057A8',
+        pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 25 }, pointLabels: { font: { size: 13, family: 'Sarabun' } } } },
+      plugins: { legend: { labels: { font: { family: 'Sarabun', size: 13 } } } }
+    }
+  });
+}
+
+function renderCompareRoleSelect() {
+  const roles = [...new Set(allData.map(r => r.role))];
+  const sel = document.getElementById('compareRole');
+  sel.innerHTML = roles.map(r => `<option value="${r}">${r}</option>`).join('');
+}
+
+function updateCompareChart() {
+  const type = document.getElementById('compareType').value;
+  const roleSelect = document.getElementById('compareRole');
+  roleSelect.style.display = type === 'role' ? 'inline-block' : 'none';
+
+  let data = allData;
+  let title = 'Radar SWOT - ทุกคน (เฉลี่ยรวม)';
+  if (type === 'role') {
+    const role = roleSelect.value;
+    data = allData.filter(r => r.role === role);
+    title = `Radar SWOT - ${role}`;
+  }
+  document.getElementById('radarCompareTitle').textContent = title;
+
+  const pct = calcPct(data);
+  const ctx = document.getElementById('compareRadar').getContext('2d');
+  if (compareRadarChart) compareRadarChart.destroy();
+  compareRadarChart = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['จุดแข็ง (S)', 'จุดอ่อน (W)', 'โอกาส (O)', 'อุปสรรค (T)'],
+      datasets: [{
+        label: title,
+        data: [pct.s, pct.w, pct.o, pct.t],
+        backgroundColor: 'rgba(0,153,204,0.15)',
+        borderColor: '#0099cc',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#0099cc',
+        pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 25 }, pointLabels: { font: { size: 13, family: 'Sarabun' } } } },
+      plugins: { legend: { labels: { font: { family: 'Sarabun', size: 13 } } } }
+    }
+  });
+}
+
+function renderMultiRadar() {
+  const roles = [...new Set(allData.map(r => r.role))].slice(0, 6);
+  const colors = ['#0057A8','#ef4444','#22c55e','#f59e0b','#8b5cf6','#ec4899'];
+  const datasets = roles.map((role, i) => {
+    const data = allData.filter(r => r.role === role);
+    const pct = calcPct(data);
+    return {
+      label: role,
+      data: [pct.s, pct.w, pct.o, pct.t],
+      backgroundColor: colors[i].replace(')', ',0.07)').replace('rgb', 'rgba').replace('#', 'rgba(').replace('0057A8', '0,87,168').replace('ef4444','239,68,68').replace('22c55e','34,197,94').replace('f59e0b','245,158,11').replace('8b5cf6','139,92,246').replace('ec4899','236,72,153'),
+      borderColor: colors[i],
+      borderWidth: 2,
+      pointRadius: 4
+    };
+  });
+  const ctx = document.getElementById('multiRadar').getContext('2d');
+  if (multiRadarChart) multiRadarChart.destroy();
+  multiRadarChart = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['จุดแข็ง (S)', 'จุดอ่อน (W)', 'โอกาส (O)', 'อุปสรรค (T)'],
+      datasets
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 25 }, pointLabels: { font: { size: 12, family: 'Sarabun' } } } },
+      plugins: { legend: { labels: { font: { family: 'Sarabun', size: 11 }, boxWidth: 12 } } }
+    }
+  });
+}
+
+// ==================== TABLE ====================
+function renderTable(page = 1) {
+  currentPage = page;
+  const search = document.getElementById('tableSearch').value.toLowerCase();
+  const filtered = filteredData.filter(r =>
+    r.fullname.toLowerCase().includes(search) || r.email.toLowerCase().includes(search) || r.role.toLowerCase().includes(search)
+  );
+  const total = filtered.length;
+  const pages = Math.ceil(total / PAGE_SIZE);
+  const start = (page - 1) * PAGE_SIZE;
+  const slice = filtered.slice(start, start + PAGE_SIZE);
+
+  const tbody = document.getElementById('responseTbody');
+  if (!slice.length) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><p>ไม่พบข้อมูล</p><small>ลองเปลี่ยนคำค้นหา</small></div></td></tr>`;
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = slice.map((r, i) => {
+    const pct = calcPct([r]);
+    const dt = new Date(r.timestamp).toLocaleDateString('th-TH', { day:'2-digit', month:'short', year:'2-digit' });
+    return `<tr>
+      <td>${start + i + 1}</td>
+      <td style="white-space:nowrap">${dt}</td>
+      <td><strong>${r.fullname}</strong></td>
+      <td style="color:var(--text-muted)">${r.email}</td>
+      <td><span class="role-label" title="${r.role}">${r.role}</span></td>
+      <td><span class="badge-pill pill-s">${pct.s}%</span></td>
+      <td><span class="badge-pill pill-w">${pct.w}%</span></td>
+      <td><span class="badge-pill pill-o">${pct.o}%</span></td>
+      <td><span class="badge-pill pill-t">${pct.t}%</span></td>
+      <td><button onclick='showDetail(${JSON.stringify(r).replace(/'/g,"&#39;")})' style="background:var(--primary-bg);border:1.5px solid var(--border);padding:5px 12px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--primary);font-weight:600;font-family:Sarabun,sans-serif;">ดู</button></td>
+    </tr>`;
+  }).join('');
+
+  // Pagination
+  if (pages > 1) {
+    let btns = '';
+    for (let p = 1; p <= pages; p++) {
+      btns += `<button class="page-btn ${p===page?'active':''}" onclick="renderTable(${p})">${p}</button>`;
+    }
+    document.getElementById('pagination').innerHTML = btns;
+  } else {
+    document.getElementById('pagination').innerHTML = '';
+  }
+}
+
+function filterTable() { renderTable(1); }
+
+// ==================== DETAIL MODAL ====================
+function showDetail(row) {
+  document.getElementById('modalTitle').textContent = `รายละเอียด: ${row.fullname}`;
+  const pct = calcPct([row]);
+  let html = `
+    <div class="modal-section">
+      <div class="modal-section-title">ข้อมูลผู้ตอบ</div>
+      <div class="modal-row"><span class="modal-key">ชื่อ-นามสกุล</span><span class="modal-val">${row.fullname}</span></div>
+      <div class="modal-row"><span class="modal-key">อีเมล</span><span class="modal-val">${row.email}</span></div>
+      <div class="modal-row"><span class="modal-key">สถานะ</span><span class="modal-val">${row.role}</span></div>
+      <div class="modal-row"><span class="modal-key">วันที่ตอบ</span><span class="modal-val">${new Date(row.timestamp).toLocaleString('th-TH')}</span></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">สรุปคะแนน SWOT (%)</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <span class="badge-pill pill-s" style="font-size:13px;padding:6px 14px;">จุดแข็ง ${pct.s}%</span>
+        <span class="badge-pill pill-w" style="font-size:13px;padding:6px 14px;">จุดอ่อน ${pct.w}%</span>
+        <span class="badge-pill pill-o" style="font-size:13px;padding:6px 14px;">โอกาส ${pct.o}%</span>
+        <span class="badge-pill pill-t" style="font-size:13px;padding:6px 14px;">อุปสรรค ${pct.t}%</span>
+      </div>
+    </div>`;
+
+  const types = [
+    { key: 'strength', label: 'จุดแข็ง (S)', cls: 'pill-s', yesLabel: 'มีจุดแข็ง' },
+    { key: 'weakness', label: 'จุดอ่อน (W)', cls: 'pill-w', yesLabel: 'มีจุดอ่อน' },
+    { key: 'opportunity', label: 'โอกาส (O)', cls: 'pill-o', yesLabel: 'มีปัจจัยที่เป็นโอกาส' },
+    { key: 'threat', label: 'อุปสรรค (T)', cls: 'pill-t', yesLabel: 'มีปัจจัยที่เป็นอุปสรรค' }
+  ];
+
+  types.forEach(t => {
+    const items = SWOT_QUESTIONS[t.key].filter(q => row.answers[q.id]?.has);
+    if (!items.length) return;
+    html += `<div class="modal-section"><div class="modal-section-title">${t.label}</div>`;
+    items.forEach(q => {
+      const detail = row.answers[q.id]?.detail;
+      html += `<div class="modal-row">
+        <span class="badge-pill ${t.cls}" style="margin-right:6px;flex-shrink:0">${t.yesLabel}</span>
+        <span class="modal-val">${q.label}</span>
+      </div>`;
+      if (detail) html += `<div class="detail-text">${detail}</div>`;
+    });
+    html += '</div>';
+  });
+
+  if (row.suggest1 || row.suggest2 || row.suggest3) {
+    html += `<div class="modal-section"><div class="modal-section-title">ข้อเสนอแนะ</div>`;
+    if (row.suggest1) html += `<div class="modal-row"><span class="modal-key">ส่งเสริมความผูกพัน</span><span class="modal-val">${row.suggest1}</span></div>`;
+    if (row.suggest2) html += `<div class="modal-row"><span class="modal-key">ความคาดหวัง</span><span class="modal-val">${row.suggest2}</span></div>`;
+    if (row.suggest3) html += `<div class="modal-row"><span class="modal-key">อื่นๆ</span><span class="modal-val">${row.suggest3}</span></div>`;
+    html += '</div>';
+  }
+
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('detailModal').classList.remove('show'); }
+
+// ==================== DETAIL CHARTS ====================
+function renderDetailCharts() {
+  const types = [
+    { group: 'strength', canvasId: 'detailStrengthChart', color: 'rgba(34,197,94,0.7)', border: '#16a34a' },
+    { group: 'weakness', canvasId: 'detailWeaknessChart', color: 'rgba(239,68,68,0.7)', border: '#dc2626' },
+    { group: 'opportunity', canvasId: 'detailOpportunityChart', color: 'rgba(59,130,246,0.7)', border: '#2563eb' },
+    { group: 'threat', canvasId: 'detailThreatChart', color: 'rgba(245,158,11,0.7)', border: '#d97706' }
+  ];
+  types.forEach(t => {
+    const labels = SWOT_QUESTIONS[t.group].map(q => q.label);
+    const data = SWOT_QUESTIONS[t.group].map(q => {
+      const cnt = filteredData.filter(r => r.answers[q.id]?.has).length;
+      return filteredData.length ? Math.round((cnt / filteredData.length) * 100) : 0;
+    });
+    const ctx = document.getElementById(t.canvasId).getContext('2d');
+    if (detailCharts[t.group]) detailCharts[t.group].destroy();
+    detailCharts[t.group] = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{ data, backgroundColor: t.color, borderColor: t.border, borderWidth: 1.5, borderRadius: 4 }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        scales: { x: { beginAtZero: true, max: 100, ticks: { callback: v => v+'%' } } },
+        plugins: { legend: { display: false } }
+      }
+    });
+  });
+}
+
+// ==================== SUGGESTIONS ====================
+function renderSuggestions() {
+  const withSuggest = filteredData.filter(r => r.suggest1 || r.suggest2 || r.suggest3);
+  const container = document.getElementById('suggestList');
+  if (!withSuggest.length) { container.innerHTML = '<div class="empty-state"><p>ยังไม่มีข้อเสนอแนะ</p></div>'; return; }
+  container.innerHTML = withSuggest.map(r => `
+    <div style="background:var(--page-bg);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:12px;border-left:3px solid var(--primary);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <strong style="font-size:14px;">${r.fullname}</strong>
+        <span class="role-label">${r.role}</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:auto;">${new Date(r.timestamp).toLocaleDateString('th-TH')}</span>
+      </div>
+      ${r.suggest1 ? `<div style="font-size:13px;margin-bottom:5px;"><span style="font-weight:600;color:var(--primary);">6.1 ส่งเสริมความผูกพัน:</span> ${r.suggest1}</div>` : ''}
+      ${r.suggest2 ? `<div style="font-size:13px;margin-bottom:5px;"><span style="font-weight:600;color:var(--primary);">6.2 ความคาดหวัง:</span> ${r.suggest2}</div>` : ''}
+      ${r.suggest3 ? `<div style="font-size:13px;"><span style="font-weight:600;color:var(--primary);">6.3 อื่นๆ:</span> ${r.suggest3}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ==================== EXPORT CSV ====================
+function exportCSV() {
+  const headers = ['timestamp','fullname','email','role','S%','W%','O%','T%','suggest1','suggest2','suggest3'];
+  const rows = filteredData.map(r => {
+    const pct = calcPct([r]);
+    return [r.timestamp, r.fullname, r.email, r.role, pct.s, pct.w, pct.o, pct.t, r.suggest1||'', r.suggest2||'', r.suggest3||'']
+      .map(v => `"${String(v).replace(/"/g,'""')}"`).join(',');
+  });
+  const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `swot_data_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ==================== TAB NAV ====================
+function showTab(tabId, navEl) {
+  document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  navEl.classList.add('active');
+  const titles = { 'tab-overview':'ภาพรวมทั้งหมด', 'tab-radar':'กราฟ Radar เปรียบเทียบ', 'tab-responses':'ข้อมูลผู้ตอบ', 'tab-details':'รายละเอียดคำตอบ', 'tab-suggest':'ข้อเสนอแนะ' };
+  document.getElementById('topbarTitle').textContent = titles[tabId] || '';
+  closeSidebar();
+}
+
+// ==================== SIDEBAR ====================
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+</script>
+</body>
+</html>

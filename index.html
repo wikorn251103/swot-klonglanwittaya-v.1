@@ -1,0 +1,1802 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>แบบสอบถาม SWOT - โรงเรียนคลองลานวิทยา</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        --primary: #0057a8;
+        --primary-l: #1a6fc4;
+        --primary-d: #003d7a;
+        --primary-bg: #e8f1fb;
+        --accent: #0099cc;
+        --accent2: #00c4a7;
+        --text: #1a2332;
+        --muted: #5a6a7e;
+        --border: #c8d8ed;
+        --page: #f0f5fb;
+        --success: #00a86b;
+        --warn: #f59e0b;
+        --err: #e53e3e;
+        --sh: 0 2px 16px rgba(0, 87, 168, 0.1);
+        --sh2: 0 8px 40px rgba(0, 87, 168, 0.18);
+        --r: 16px;
+        --rs: 10px;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "Sarabun", sans-serif;
+        background: var(--page);
+        color: var(--text);
+        min-height: 100vh;
+        font-size: 16px;
+        line-height: 1.65;
+      }
+      .hdr {
+        background: linear-gradient(
+          135deg,
+          var(--primary-d),
+          var(--primary) 60%,
+          var(--accent)
+        );
+        color: #fff;
+        position: sticky;
+        top: 0;
+        z-index: 200;
+        box-shadow: 0 2px 20px rgba(0, 57, 122, 0.28);
+      }
+      .hdr-in {
+        max-width: 740px;
+        margin: 0 auto;
+        padding: 13px 18px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .logo {
+        width: 44px;
+        height: 44px;
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Prompt", sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        flex-shrink: 0;
+        border: 2px solid rgba(255, 255, 255, 0.32);
+      }
+      .hdr-txt h1 {
+        font-family: "Prompt", sans-serif;
+        font-size: clamp(12.5px, 3.5vw, 17px);
+        font-weight: 700;
+        line-height: 1.25;
+      }
+      .hdr-txt p {
+        font-size: clamp(10px, 2.3vw, 12px);
+        opacity: 0.82;
+        margin-top: 2px;
+      }
+      .pw {
+        height: 5px;
+        background: rgba(0, 0, 0, 0.18);
+      }
+      .pf {
+        height: 5px;
+        background: linear-gradient(90deg, #7dd3fc, #38bdf8, #bae6fd);
+        transition: width 0.5s;
+        width: 0%;
+      }
+      .stnav {
+        max-width: 740px;
+        margin: 0 auto;
+        padding: 18px 16px 0;
+      }
+      .sttrack {
+        display: flex;
+        align-items: center;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .sttrack::-webkit-scrollbar {
+        display: none;
+      }
+      .stitem {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex-shrink: 0;
+        cursor: pointer;
+        min-width: 52px;
+      }
+      .stcircle {
+        width: 33px;
+        height: 33px;
+        border-radius: 50%;
+        border: 2.5px solid var(--border);
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Prompt", sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--muted);
+        transition: all 0.3s;
+        z-index: 1;
+      }
+      .stitem.active .stcircle {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 0 0 4px rgba(0, 87, 168, 0.14);
+      }
+      .stitem.done .stcircle {
+        border-color: var(--accent2);
+        background: var(--accent2);
+        color: #fff;
+      }
+      .stlbl {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 5px;
+        text-align: center;
+        max-width: 55px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .stitem.active .stlbl {
+        color: var(--primary);
+        font-weight: 700;
+      }
+      .stitem.done .stlbl {
+        color: var(--accent2);
+      }
+      .stline {
+        flex: 1;
+        height: 2.5px;
+        background: var(--border);
+        min-width: 12px;
+        transition: background 0.3s;
+        margin-bottom: 19px;
+      }
+      .stline.done {
+        background: var(--accent2);
+      }
+      .wrap {
+        max-width: 740px;
+        margin: 0 auto;
+        padding: 20px 14px 88px;
+      }
+      .spanel {
+        display: none;
+        animation: fu 0.32s ease;
+      }
+      .spanel.active {
+        display: block;
+      }
+      @keyframes fu {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .banner {
+        border-radius: var(--r);
+        padding: 18px 20px;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+      }
+      .banner.S {
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        border: 1.5px solid #86efac;
+      }
+      .banner.W {
+        background: linear-gradient(135deg, #fff5f5, #fee2e2);
+        border: 1.5px solid #fca5a5;
+      }
+      .banner.O {
+        background: linear-gradient(135deg, #eff6ff, #dbeafe);
+        border: 1.5px solid #93c5fd;
+      }
+      .banner.T {
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        border: 1.5px solid #fcd34d;
+      }
+      .bicon {
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Prompt", sans-serif;
+        font-weight: 700;
+        font-size: 17px;
+        flex-shrink: 0;
+      }
+      .banner.S .bicon {
+        background: #22c55e;
+        color: #fff;
+      }
+      .banner.W .bicon {
+        background: #ef4444;
+        color: #fff;
+      }
+      .banner.O .bicon {
+        background: #3b82f6;
+        color: #fff;
+      }
+      .banner.T .bicon {
+        background: #f59e0b;
+        color: #fff;
+      }
+      .btxt h2 {
+        font-family: "Prompt", sans-serif;
+        font-size: 15.5px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .banner.S .btxt h2 {
+        color: #15803d;
+      }
+      .banner.W .btxt h2 {
+        color: #b91c1c;
+      }
+      .banner.O .btxt h2 {
+        color: #1d4ed8;
+      }
+      .banner.T .btxt h2 {
+        color: #b45309;
+      }
+      .btxt p {
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+      .catdiv {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 20px 0 12px;
+        font-family: "Prompt", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--primary);
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+      }
+      .catdiv::after {
+        content: "";
+        flex: 1;
+        height: 1.5px;
+        background: var(--primary-bg);
+      }
+      .abadge {
+        display: inline-flex;
+        align-items: center;
+        background: var(--primary-bg);
+        color: var(--primary);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 20px;
+        margin-bottom: 14px;
+        transition: all 0.3s;
+      }
+      .abadge.full {
+        background: #dcfce7;
+        color: #15803d;
+      }
+      .qcard {
+        background: #fff;
+        border-radius: var(--r);
+        box-shadow: var(--sh);
+        margin-bottom: 12px;
+        overflow: hidden;
+        border: 2px solid transparent;
+        transition:
+          box-shadow 0.2s,
+          border-color 0.2s;
+      }
+      .qcard:hover {
+        box-shadow: var(--sh2);
+      }
+      .qcard.ay {
+        border-color: rgba(0, 87, 168, 0.22);
+      }
+      .qcard.an {
+        border-color: rgba(148, 163, 184, 0.2);
+      }
+      .qcard.warn {
+        border-color: var(--warn) !important;
+        animation: pw 0.5s ease;
+      }
+      @keyframes pw {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.012);
+        }
+      }
+      .qtop {
+        padding: 15px 17px 13px;
+      }
+      .qnum {
+        display: inline-block;
+        background: var(--primary-bg);
+        color: var(--primary);
+        font-family: "Prompt", sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 20px;
+        margin-bottom: 7px;
+      }
+      .qlabel {
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--text);
+        margin-bottom: 3px;
+      }
+      .qdesc {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.6;
+        margin-bottom: 13px;
+      }
+      .crow {
+        display: flex;
+        gap: 8px;
+        padding: 0 17px 15px;
+        flex-wrap: wrap;
+      }
+      .cbtn {
+        flex: 1;
+        min-width: 118px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 2px solid var(--border);
+        background: #fafbfd;
+        cursor: pointer;
+        font-size: 13.5px;
+        font-family: "Sarabun", sans-serif;
+        font-weight: 600;
+        color: var(--muted);
+        transition: all 0.2s;
+        user-select: none;
+      }
+      .cbtn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      }
+      .cdot {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        flex-shrink: 0;
+        position: relative;
+      }
+      .cbtn.sy {
+        border-color: var(--primary);
+        background: var(--primary-bg);
+        color: var(--primary);
+      }
+      .cbtn.sn {
+        border-color: #94a3b8;
+        background: #f8fafc;
+        color: #64748b;
+      }
+      .cbtn.sy .cdot::after,
+      .cbtn.sn .cdot::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      /* กล่องความคิดเห็น - ซ่อนก่อน แสดงด้วย animation เมื่อคลิก */
+      .cmtwrap {
+        overflow: hidden;
+        max-height: 0;
+        opacity: 0;
+        transition:
+          max-height 0.4s ease,
+          opacity 0.3s ease,
+          padding 0.3s ease;
+        padding: 0 17px;
+        background: #fafcff;
+      }
+      .cmtwrap.open {
+        max-height: 220px;
+        opacity: 1;
+        padding: 13px 17px 15px;
+        border-top: 1.5px solid var(--page);
+      }
+      .cmtlabel {
+        font-size: 12.5px;
+        font-weight: 700;
+        margin-bottom: 7px;
+      }
+      .cmtlabel.yes {
+        color: var(--primary);
+      }
+      .cmtlabel.no {
+        color: var(--muted);
+      }
+      .cmttx {
+        width: 100%;
+        border: 1.5px solid var(--border);
+        border-radius: var(--rs);
+        padding: 10px 13px;
+        font-family: "Sarabun", sans-serif;
+        font-size: 13.5px;
+        resize: vertical;
+        min-height: 70px;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+        background: #fff;
+        color: var(--text);
+        line-height: 1.6;
+      }
+      .cmttx:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 87, 168, 0.09);
+      }
+      .cmttx::placeholder {
+        color: #b0bec5;
+      }
+      .ccount {
+        text-align: right;
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .icard {
+        background: #fff;
+        border-radius: var(--r);
+        box-shadow: var(--sh);
+        padding: 20px 18px;
+        margin-bottom: 14px;
+        border-top: 3px solid var(--primary);
+      }
+      .icard h3 {
+        font-family: "Prompt", sans-serif;
+        font-size: 15px;
+        color: var(--primary);
+        margin-bottom: 14px;
+        padding-bottom: 9px;
+        border-bottom: 2px solid var(--primary-bg);
+      }
+      .frow {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+      }
+      @media (max-width: 500px) {
+        .frow {
+          grid-template-columns: 1fr;
+        }
+      }
+      .fgrp {
+        margin-bottom: 11px;
+      }
+      .fgrp label {
+        display: block;
+        font-weight: 700;
+        font-size: 13.5px;
+        margin-bottom: 5px;
+        color: var(--text);
+      }
+      .fgrp label span {
+        color: var(--err);
+        margin-left: 2px;
+      }
+      .finput {
+        width: 100%;
+        padding: 10px 13px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--rs);
+        font-size: 14px;
+        font-family: "Sarabun", sans-serif;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+        background: #fff;
+        color: var(--text);
+      }
+      .finput:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 87, 168, 0.09);
+      }
+      .finput.e {
+        border-color: var(--err);
+      }
+      .ferr {
+        color: var(--err);
+        font-size: 12px;
+        margin-top: 4px;
+        display: none;
+      }
+      .ferr.show {
+        display: block;
+      }
+      .icard-intro {
+        background: #fff;
+        border-radius: var(--r);
+        box-shadow: var(--sh);
+        padding: 18px;
+        margin-bottom: 14px;
+        border-left: 4px solid var(--primary);
+      }
+      .icard-intro h2 {
+        font-family: "Prompt", sans-serif;
+        font-size: 15px;
+        color: var(--primary);
+        margin-bottom: 7px;
+      }
+      .icard-intro p {
+        color: var(--muted);
+        font-size: 13.5px;
+        line-height: 1.7;
+      }
+      .rgrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 7px;
+        margin-top: 8px;
+      }
+      .ropt {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 11px;
+        border-radius: var(--rs);
+        border: 1.5px solid var(--border);
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.2s;
+        background: #fff;
+        color: var(--text);
+        user-select: none;
+      }
+      .ropt:hover {
+        border-color: var(--primary);
+        background: var(--primary-bg);
+      }
+      .ropt.sel {
+        border-color: var(--primary);
+        background: var(--primary-bg);
+        color: var(--primary);
+        font-weight: 700;
+      }
+      .rdot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid var(--border);
+        flex-shrink: 0;
+        position: relative;
+      }
+      .ropt.sel .rdot {
+        border-color: var(--primary);
+      }
+      .ropt.sel .rdot::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--primary);
+      }
+      .sgcard {
+        background: #fff;
+        border-radius: var(--r);
+        box-shadow: var(--sh);
+        padding: 18px;
+        margin-bottom: 12px;
+      }
+      .sgcard h4 {
+        font-family: "Prompt", sans-serif;
+        font-size: 14px;
+        color: var(--primary);
+        margin-bottom: 10px;
+        line-height: 1.5;
+      }
+      .sgtx {
+        width: 100%;
+        border: 1.5px solid var(--border);
+        border-radius: var(--rs);
+        padding: 10px 13px;
+        font-family: "Sarabun", sans-serif;
+        font-size: 14px;
+        resize: vertical;
+        min-height: 92px;
+        transition: border-color 0.2s;
+        background: #fff;
+        color: var(--text);
+        line-height: 1.65;
+      }
+      .sgtx:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 87, 168, 0.09);
+      }
+      .bnav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #fff;
+        border-top: 1.5px solid var(--border);
+        padding: 11px 15px;
+        z-index: 100;
+        box-shadow: 0 -4px 20px rgba(0, 87, 168, 0.1);
+      }
+      .bnav-in {
+        max-width: 740px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+      .sctr {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      .sctr span {
+        color: var(--primary);
+      }
+      .mprog {
+        flex: 1;
+        height: 7px;
+        background: var(--primary-bg);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .mprog-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 4px;
+        transition: width 0.4s;
+      }
+      .nbtns {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .bprev {
+        background: #fff;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+        padding: 9px 19px;
+        border-radius: 50px;
+        font-size: 13.5px;
+        font-family: "Prompt", sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .bprev:hover {
+        background: var(--primary-bg);
+      }
+      .bnext {
+        background: linear-gradient(135deg, var(--primary), var(--primary-l));
+        color: #fff;
+        border: none;
+        padding: 9px 24px;
+        border-radius: 50px;
+        font-size: 13.5px;
+        font-family: "Prompt", sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 3px 13px rgba(0, 87, 168, 0.3);
+        transition: all 0.2s;
+      }
+      .bnext:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 18px rgba(0, 87, 168, 0.38);
+      }
+      .bsub {
+        background: linear-gradient(135deg, #15803d, #22c55e);
+        color: #fff;
+        border: none;
+        padding: 9px 24px;
+        border-radius: 50px;
+        font-size: 13.5px;
+        font-family: "Prompt", sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 3px 13px rgba(21, 128, 61, 0.3);
+        transition: all 0.2s;
+      }
+      .bsub:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 18px rgba(21, 128, 61, 0.4);
+      }
+      .bsub:disabled,
+      .bnext:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .notif {
+        position: fixed;
+        top: 74px;
+        right: 14px;
+        max-width: 310px;
+        padding: 11px 15px;
+        border-radius: var(--rs);
+        font-size: 13px;
+        font-weight: 500;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14);
+        z-index: 999;
+        display: none;
+        animation: sli 0.28s ease;
+      }
+      @keyframes sli {
+        from {
+          opacity: 0;
+          transform: translateX(34px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      .notif.ok {
+        background: #dcfce7;
+        color: #15803d;
+        border-left: 4px solid var(--success);
+        display: flex;
+      }
+      .notif.er {
+        background: #fee2e2;
+        color: #b91c1c;
+        border-left: 4px solid var(--err);
+        display: flex;
+      }
+      .notif.wn {
+        background: #fef3c7;
+        color: #b45309;
+        border-left: 4px solid var(--warn);
+        display: flex;
+      }
+      .ldo {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 57, 122, 0.42);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 500;
+        backdrop-filter: blur(3px);
+      }
+      .ldo.show {
+        display: flex;
+      }
+      .ldb {
+        background: #fff;
+        border-radius: var(--r);
+        padding: 30px 42px;
+        text-align: center;
+        box-shadow: var(--sh2);
+      }
+      .spin {
+        width: 44px;
+        height: 44px;
+        border: 4px solid var(--primary-bg);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: sp 0.8s linear infinite;
+        margin: 0 auto 13px;
+      }
+      @keyframes sp {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .ldb p {
+        font-family: "Prompt", sans-serif;
+        color: var(--primary);
+        font-weight: 600;
+      }
+      #sscr {
+        display: none;
+        max-width: 740px;
+        margin: 0 auto;
+        padding: 18px 14px 56px;
+      }
+      .succ-c {
+        background: #fff;
+        border-radius: var(--r);
+        padding: 30px 22px;
+        text-align: center;
+        box-shadow: var(--sh2);
+        margin-bottom: 18px;
+      }
+      .sico {
+        width: 66px;
+        height: 66px;
+        background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 14px;
+        font-size: 26px;
+        box-shadow: 0 4px 14px rgba(34, 197, 94, 0.28);
+      }
+      .succ-c h2 {
+        font-family: "Prompt", sans-serif;
+        color: var(--success);
+        font-size: 19px;
+        margin-bottom: 5px;
+      }
+      .succ-c p {
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+      .cc {
+        background: #fff;
+        border-radius: var(--r);
+        padding: 20px;
+        box-shadow: var(--sh);
+        margin-bottom: 18px;
+      }
+      .cc h3 {
+        font-family: "Prompt", sans-serif;
+        color: var(--primary);
+        margin-bottom: 15px;
+        font-size: 14.5px;
+      }
+      .sgrid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 9px;
+        margin-bottom: 18px;
+      }
+      @media (min-width: 460px) {
+        .sgrid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .si {
+        text-align: center;
+        padding: 13px 7px;
+        border-radius: var(--rs);
+        border: 2px solid;
+      }
+      .si.s {
+        border-color: #86efac;
+        background: #f0fdf4;
+      }
+      .si.w {
+        border-color: #fca5a5;
+        background: #fff5f5;
+      }
+      .si.o {
+        border-color: #93c5fd;
+        background: #eff6ff;
+      }
+      .si.t {
+        border-color: #fcd34d;
+        background: #fffbeb;
+      }
+      .snum {
+        font-family: "Prompt", sans-serif;
+        font-size: 25px;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 4px;
+      }
+      .si.s .snum {
+        color: #15803d;
+      }
+      .si.w .snum {
+        color: #b91c1c;
+      }
+      .si.o .snum {
+        color: #1d4ed8;
+      }
+      .si.t .snum {
+        color: #b45309;
+      }
+      .slbl {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .cwrap {
+        max-width: 400px;
+        margin: 0 auto;
+      }
+      .cfbox {
+        background: #fff;
+        border-radius: var(--r);
+        box-shadow: var(--sh);
+        padding: 18px;
+        margin-bottom: 12px;
+      }
+      .cfsec-title {
+        font-family: "Prompt", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--primary);
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--primary-bg);
+        margin-bottom: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+      @media (max-width: 560px) {
+        .wrap {
+          padding: 15px 11px 90px;
+        }
+        .qtop {
+          padding: 13px 13px 11px;
+        }
+        .crow {
+          padding: 0 13px 13px;
+        }
+        .cmtwrap.open {
+          padding: 12px 13px 13px;
+        }
+        .bprev,
+        .bnext,
+        .bsub {
+          padding: 9px 14px;
+          font-size: 13px;
+        }
+        .banner {
+          padding: 13px 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hdr">
+      <div class="hdr-in">
+        <div class="logo">คว.</div>
+        <div class="hdr-txt">
+          <h1>แบบสอบถาม SWOT Analysis</h1>
+          <p>โรงเรียนคลองลานวิทยา อ.คลองลาน จ.กำแพงเพชร</p>
+        </div>
+      </div>
+      <div class="pw"><div class="pf" id="hprog"></div></div>
+    </header>
+    <div class="notif" id="notif"></div>
+    <div class="ldo" id="ldo">
+      <div class="ldb">
+        <div class="spin"></div>
+        <p>กำลังส่งข้อมูล...</p>
+      </div>
+    </div>
+    <div class="stnav"><div class="sttrack" id="sttrack"></div></div>
+    <div id="fscr"><div class="wrap" id="mainWrap"></div></div>
+    <div id="sscr">
+      <div class="succ-c">
+        <div class="sico">&#10003;</div>
+        <h2>ส่งแบบสอบถามสำเร็จ</h2>
+        <p>
+          ขอบคุณที่ร่วมแสดงความคิดเห็น<br />ข้อมูลจะถูกนำไปใช้พัฒนาโรงเรียนคลองลานวิทยา
+        </p>
+      </div>
+      <div class="cc">
+        <h3>สรุปคะแนน SWOT ของท่าน</h3>
+        <div class="sgrid" id="sGrid"></div>
+        <div class="cwrap"><canvas id="rdr"></canvas></div>
+      </div>
+      <div style="text-align: center; margin-top: 8px">
+        <button
+          onclick="resetAll()"
+          style="
+            background: linear-gradient(135deg, #334155, #475569);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-family: &quot;Prompt&quot;, sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+          "
+        >
+          ทำแบบสอบถามอีกครั้ง
+        </button>
+        <div style="margin-top: 11px">
+          <a
+            href="admin.html"
+            style="
+              color: var(--muted);
+              font-size: 13px;
+              text-decoration: none;
+              border: 1px solid var(--border);
+              padding: 6px 15px;
+              border-radius: 20px;
+              display: inline-block;
+            "
+            >เข้าหน้าผู้ดูแลระบบ</a
+          >
+        </div>
+      </div>
+    </div>
+    <div class="bnav" id="bnav">
+      <div class="bnav-in">
+        <div class="sctr">
+          ขั้นที่ <span id="cstep">1</span>/<span id="tstep">7</span>
+        </div>
+        <div class="mprog">
+          <div class="mprog-fill" id="mprog" style="width: 0%"></div>
+        </div>
+        <div class="nbtns">
+          <button
+            class="bprev"
+            id="bprev"
+            onclick="prev()"
+            style="display: none"
+          >
+            ย้อนกลับ
+          </button>
+          <button class="bnext" id="bnext" onclick="next()">ถัดไป</button>
+          <button
+            class="bsub"
+            id="bsub"
+            style="display: none"
+            onclick="doSubmit()"
+          >
+            ส่งแบบสอบถาม
+          </button>
+        </div>
+      </div>
+    </div>
+    <script>
+      const SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycby5O4KpVVpGMhXqnyaSu26n33Q_x7tkXHnhtPSR5t-1Wifx0992jzinJn3R3bE8zxhIUg/exec";
+      const STEPS = [
+        { id: "info", short: "ข้อมูล" },
+        { id: "S", short: "จุดแข็ง" },
+        { id: "W", short: "จุดอ่อน" },
+        { id: "O", short: "โอกาส" },
+        { id: "T", short: "อุปสรรค" },
+        { id: "sug", short: "แนะนำ" },
+        { id: "cfm", short: "ยืนยัน" },
+      ];
+      const QDB = {
+        S: {
+          banner: {
+            cls: "S",
+            title: "ตอนที่ 2 - จุดแข็ง (Strengths)",
+            desc: "ระบุความสามารถที่โรงเรียนปฏิบัติได้ดี มีประสิทธิภาพและประสิทธิผล",
+          },
+          yes: "มีจุดแข็ง",
+          no: "ไม่มีจุดแข็ง",
+          cyes: "โปรดระบุรายละเอียดจุดแข็ง",
+          cno: "ความคิดเห็นเพิ่มเติม (ถ้ามี)",
+          qs: [
+            {
+              id: "s1",
+              cat: "2.1 ด้านโครงสร้าง",
+              lbl: "2.1.1 การจัดโครงสร้างบริหาร",
+              desc: "การจัดโครงสร้างบริหาร หรือการแบ่งกลุ่มบริหาร/งานของโรงเรียนในปัจจุบันที่ปฏิบัติได้ดี",
+            },
+            {
+              id: "s2",
+              cat: "2.1 ด้านโครงสร้าง",
+              lbl: "2.1.2 การสื่อสารในการปฏิบัติงาน",
+              desc: "การสื่อสารในการปฏิบัติงานของโรงเรียนในปัจจุบันที่ปฏิบัติได้ดี",
+            },
+            {
+              id: "s3",
+              cat: "2.2 ด้านคุณภาพผู้เรียน",
+              lbl: "2.2.1 คุณภาพผู้เรียน",
+              desc: "คุณภาพผู้เรียนที่โดดเด่น เช่น ผลสัมฤทธิ์ ทักษะการอ่าน เขียน สื่อสาร คิดวิเคราะห์ การใช้เทคโนโลยี คุณลักษณะอันพึงประสงค์",
+            },
+            {
+              id: "s4",
+              cat: "2.2 ด้านคุณภาพผู้เรียน",
+              lbl: "2.2.2 คุณภาพการให้บริการ",
+              desc: "คุณภาพการให้บริการที่โดดเด่น ได้แก่ ความสะดวก รวดเร็ว เต็มใจ ตรงตามภารกิจ และผู้รับบริการพึงพอใจ",
+            },
+            {
+              id: "s5",
+              cat: "2.3 ด้านบุคลากร",
+              lbl: "2.3.1 ความเพียงพอของบุคลากร",
+              desc: "ความเพียงพอของบุคลากรที่ปฏิบัติงานในโรงเรียน",
+            },
+            {
+              id: "s6",
+              cat: "2.3 ด้านบุคลากร",
+              lbl: "2.3.2 ความรู้ความเข้าใจในการปฏิบัติงาน",
+              desc: "ความรู้ความเข้าใจในการปฏิบัติงานของบุคลากรในโรงเรียน",
+            },
+            {
+              id: "s7",
+              cat: "2.3 ด้านบุคลากร",
+              lbl: "2.3.3 เจตคติต่อการทำงาน",
+              desc: "เจตคติต่อการทำงานของบุคลากรที่ปฏิบัติงานในโรงเรียน",
+            },
+            {
+              id: "s8",
+              cat: "2.3 ด้านบุคลากร",
+              lbl: "2.3.4 ทักษะความสามารถในการปฏิบัติงาน",
+              desc: "ทักษะความสามารถในการปฏิบัติงานของบุคลากรในโรงเรียน",
+            },
+            {
+              id: "s9",
+              cat: "2.3 ด้านบุคลากร",
+              lbl: "2.3.5 การทำงานร่วมกันเป็นทีม",
+              desc: "การทำงานร่วมกันเป็นทีมของบุคลากรในโรงเรียน",
+            },
+            {
+              id: "s10",
+              cat: "2.4 ด้านงบประมาณ",
+              lbl: "2.4.1 ความเพียงพอของงบประมาณ",
+              desc: "ความเพียงพอของงบประมาณที่ใช้ในการปฏิบัติงานของโรงเรียน",
+            },
+            {
+              id: "s11",
+              cat: "2.4 ด้านงบประมาณ",
+              lbl: "2.4.2 การใช้งบประมาณอย่างคุ้มค่า",
+              desc: "การใช้งบประมาณอย่างคุ้มค่าในการปฏิบัติงานของโรงเรียน",
+            },
+            {
+              id: "s12",
+              cat: "2.5 ด้านวัสดุอุปกรณ์และอาคาร",
+              lbl: "2.5.1 ความเพียงพอของวัสดุอุปกรณ์",
+              desc: "ความเพียงพอ เหมาะสม ทันสมัย สะดวก มีคุณภาพ และคุ้มค่าของวัสดุอุปกรณ์",
+            },
+            {
+              id: "s13",
+              cat: "2.5 ด้านวัสดุอุปกรณ์และอาคาร",
+              lbl: "2.5.2 ความเพียงพอของอาคารสถานที่",
+              desc: "ความเพียงพอ เหมาะสม ทันสมัย สะดวก มีคุณภาพ และคุ้มค่าของอาคารสถานที่",
+            },
+            {
+              id: "s14",
+              cat: "2.6 การบริหารจัดการ",
+              lbl: "2.6.1 ระบบปฏิบัติงานและขั้นตอน",
+              desc: "ระบบปฏิบัติงาน ขั้นตอนการทำงาน ระเบียบการทำงานภายในโรงเรียน และประสิทธิภาพในการปฏิบัติงาน",
+            },
+          ],
+        },
+        W: {
+          banner: {
+            cls: "W",
+            title: "ตอนที่ 3 - จุดอ่อน (Weaknesses)",
+            desc: "ระบุความสามารถที่ควรปรับปรุงพัฒนา ขาดประสิทธิภาพและประสิทธิผล",
+          },
+          yes: "มีจุดอ่อน",
+          no: "ไม่มีจุดอ่อน",
+          cyes: "โปรดระบุรายละเอียดจุดอ่อน",
+          cno: "ความคิดเห็นเพิ่มเติม (ถ้ามี)",
+          qs: [
+            {
+              id: "w1",
+              cat: "3.1 ด้านโครงสร้าง",
+              lbl: "3.1.1 การจัดโครงสร้างบริหาร",
+              desc: "การจัดโครงสร้างบริหาร หรือการแบ่งกลุ่มบริหาร/งานของโรงเรียนที่ควรปรับปรุง",
+            },
+            {
+              id: "w2",
+              cat: "3.1 ด้านโครงสร้าง",
+              lbl: "3.1.2 การสื่อสารในการปฏิบัติงาน",
+              desc: "การสื่อสารในการปฏิบัติงานของโรงเรียนที่ควรปรับปรุง",
+            },
+            {
+              id: "w3",
+              cat: "3.2 ด้านคุณภาพผู้เรียน",
+              lbl: "3.2.1 คุณภาพผู้เรียน",
+              desc: "คุณภาพผู้เรียนที่ควรปรับปรุง เช่น ผลสัมฤทธิ์ ทักษะต่างๆ และคุณลักษณะอันพึงประสงค์",
+            },
+            {
+              id: "w4",
+              cat: "3.2 ด้านคุณภาพผู้เรียน",
+              lbl: "3.2.2 คุณภาพการให้บริการ",
+              desc: "คุณภาพการให้บริการที่ควรปรับปรุง",
+            },
+            {
+              id: "w5",
+              cat: "3.3 ด้านบุคลากร",
+              lbl: "3.3.1 ความไม่เพียงพอของบุคลากร",
+              desc: "ความไม่เพียงพอของบุคลากรที่ปฏิบัติงานในโรงเรียน",
+            },
+            {
+              id: "w6",
+              cat: "3.3 ด้านบุคลากร",
+              lbl: "3.3.2 ความรู้ความเข้าใจในการปฏิบัติงาน",
+              desc: "ข้อบกพร่องด้านความรู้ความเข้าใจในการปฏิบัติงานของบุคลากร",
+            },
+            {
+              id: "w7",
+              cat: "3.3 ด้านบุคลากร",
+              lbl: "3.3.3 เจตคติต่อการทำงาน",
+              desc: "ปัญหาด้านเจตคติต่อการทำงานของบุคลากร",
+            },
+            {
+              id: "w8",
+              cat: "3.3 ด้านบุคลากร",
+              lbl: "3.3.4 ทักษะความสามารถในการปฏิบัติงาน",
+              desc: "ข้อบกพร่องด้านทักษะความสามารถในการปฏิบัติงานของบุคลากร",
+            },
+            {
+              id: "w9",
+              cat: "3.3 ด้านบุคลากร",
+              lbl: "3.3.5 การทำงานร่วมกันเป็นทีม",
+              desc: "ปัญหาด้านการทำงานร่วมกันเป็นทีมของบุคลากร",
+            },
+            {
+              id: "w10",
+              cat: "3.4 ด้านงบประมาณ",
+              lbl: "3.4.1 ความไม่เพียงพอของงบประมาณ",
+              desc: "ปัญหาความไม่เพียงพอของงบประมาณที่ใช้ในการปฏิบัติงาน",
+            },
+            {
+              id: "w11",
+              cat: "3.4 ด้านงบประมาณ",
+              lbl: "3.4.2 การใช้งบประมาณที่ไม่คุ้มค่า",
+              desc: "ปัญหาการใช้งบประมาณที่ยังไม่คุ้มค่าในการปฏิบัติงาน",
+            },
+            {
+              id: "w12",
+              cat: "3.5 ด้านวัสดุอุปกรณ์และอาคาร",
+              lbl: "3.5.1 ความไม่เพียงพอของวัสดุอุปกรณ์",
+              desc: "ปัญหาความไม่เพียงพอ ไม่เหมาะสม หรือล้าสมัยของวัสดุอุปกรณ์",
+            },
+            {
+              id: "w13",
+              cat: "3.5 ด้านวัสดุอุปกรณ์และอาคาร",
+              lbl: "3.5.2 ความไม่เพียงพอของอาคารสถานที่",
+              desc: "ปัญหาความไม่เพียงพอ ไม่เหมาะสม หรือล้าสมัยของอาคารสถานที่",
+            },
+            {
+              id: "w14",
+              cat: "3.6 การบริหารจัดการ",
+              lbl: "3.6.1 ระบบปฏิบัติงานและขั้นตอน",
+              desc: "ปัญหาด้านระบบปฏิบัติงาน ขั้นตอนการทำงาน และประสิทธิภาพในการปฏิบัติงาน",
+            },
+          ],
+        },
+        O: {
+          banner: {
+            cls: "O",
+            title: "ตอนที่ 4 - โอกาส (Opportunities)",
+            desc: "ปัจจัยภายนอกที่น่าจะมีผลดีหรือเป็นประโยชน์ต่อการดำเนินงานของโรงเรียนในปัจจุบันและอนาคต",
+          },
+          yes: "มีปัจจัยที่เป็นโอกาส",
+          no: "ไม่มีปัจจัยที่เป็นโอกาส",
+          cyes: "โปรดระบุรายละเอียดโอกาส",
+          cno: "ความคิดเห็นเพิ่มเติม (ถ้ามี)",
+          qs: [
+            {
+              id: "o1",
+              cat: "4.1 ด้านนักเรียน",
+              lbl: "4.1 คุณลักษณะและแนวโน้มของผู้เรียน",
+              desc: "คุณลักษณะของผู้เรียน (เด็กและเยาวชน) ทั้งด้านความรู้ ทักษะ ความถนัดและความสนใจ และแนวโน้มในอนาคตที่เป็นประโยชน์",
+            },
+            {
+              id: "o2",
+              cat: "4.2 ด้านการเมืองและนโยบาย",
+              lbl: "4.2 นโยบายการศึกษาและการเมือง",
+              desc: "สภาพการเมือง นโยบายทางการเมืองของประเทศ กระทรวงศึกษาธิการ สพฐ. สำนักงานเขตพื้นที่การศึกษา และองค์กรปกครองส่วนท้องถิ่นที่เป็นประโยชน์",
+            },
+            {
+              id: "o3",
+              cat: "4.3 ด้านเศรษฐกิจ",
+              lbl: "4.3 สภาพเศรษฐกิจและแนวโน้ม",
+              desc: "สภาพเศรษฐกิจและแนวโน้มของโลก ประเทศไทย จังหวัดกำแพงเพชร และอำเภอคลองลาน ด้านค่าครองชีพ อาชีพ รายได้ การค้า อุตสาหกรรม ที่เป็นประโยชน์",
+            },
+            {
+              id: "o4",
+              cat: "4.4 ด้านสังคม",
+              lbl: "4.4 สภาพแวดล้อมทางสังคม",
+              desc: "สภาพแวดล้อมทางสังคม ชุมชน วัด องค์กร ขนบธรรมเนียม ประเพณีวัฒนธรรมท้องถิ่น และเครือข่ายต่างๆ ที่เป็นประโยชน์",
+            },
+            {
+              id: "o5",
+              cat: "4.5 ด้านเทคโนโลยี",
+              lbl: "4.5 เทคโนโลยีและนวัตกรรม",
+              desc: "เทคโนโลยีในปัจจุบันและแนวโน้มการพัฒนาเทคโนโลยีในอนาคตที่เกี่ยวข้องกับการดำเนินการของโรงเรียน ซึ่งเป็นประโยชน์",
+            },
+          ],
+        },
+        T: {
+          banner: {
+            cls: "T",
+            title: "ตอนที่ 5 - อุปสรรค (Threats)",
+            desc: "ปัจจัยภายนอกที่อาจมีผลเสียหรือขัดขวางการดำเนินงานของโรงเรียนในปัจจุบันและอนาคต",
+          },
+          yes: "มีปัจจัยที่เป็นอุปสรรค",
+          no: "ไม่มีปัจจัยที่เป็นอุปสรรค",
+          cyes: "โปรดระบุรายละเอียดอุปสรรค",
+          cno: "ความคิดเห็นเพิ่มเติม (ถ้ามี)",
+          qs: [
+            {
+              id: "t1",
+              cat: "5.1 ด้านนักเรียน",
+              lbl: "5.1 ความเสี่ยงจากคุณลักษณะผู้เรียน",
+              desc: "คุณลักษณะของผู้เรียน (เด็กและเยาวชน) และแนวโน้มในอนาคตที่อาจเป็นอุปสรรคต่อการดำเนินงาน",
+            },
+            {
+              id: "t2",
+              cat: "5.2 ด้านการเมืองและนโยบาย",
+              lbl: "5.2 ความเสี่ยงด้านการเมืองและนโยบาย",
+              desc: "สภาพการเมือง นโยบายต่างๆ ที่อาจขัดขวางหรือเป็นอุปสรรคต่อการดำเนินงานของโรงเรียน",
+            },
+            {
+              id: "t3",
+              cat: "5.3 ด้านเศรษฐกิจ",
+              lbl: "5.3 ความเสี่ยงด้านเศรษฐกิจ",
+              desc: "สภาพเศรษฐกิจและแนวโน้มที่อาจเป็นอุปสรรค เช่น ค่าครองชีพ รายได้ครัวเรือน การจ้างงาน",
+            },
+            {
+              id: "t4",
+              cat: "5.4 ด้านสังคม",
+              lbl: "5.4 ความเสี่ยงด้านสังคม",
+              desc: "สภาพแวดล้อมทางสังคม ขนบธรรมเนียม ประเพณีและปัจจัยสังคมอื่นๆ ที่อาจเป็นอุปสรรค",
+            },
+            {
+              id: "t5",
+              cat: "5.5 ด้านเทคโนโลยี",
+              lbl: "5.5 ความเสี่ยงด้านเทคโนโลยี",
+              desc: "เทคโนโลยีและแนวโน้มการพัฒนาเทคโนโลยีที่อาจเป็นอุปสรรคต่อการดำเนินงานของโรงเรียน",
+            },
+          ],
+        },
+      };
+      const ROLES = [
+        "ผู้บริหาร",
+        "ครูกลุ่มสาระภาษาไทย",
+        "ครูกลุ่มสาระคณิตศาสตร์",
+        "ครูกลุ่มสาระวิทยาศาสตร์และเทคโนโลยี",
+        "ครูกลุ่มสาระสังคมศึกษา ศาสนา และวัฒนธรรม",
+        "ครูกลุ่มสาระสุขศึกษาและพลศึกษา",
+        "ครูกลุ่มสาระศิลปะ",
+        "ครูกลุ่มสาระการงานอาชีพ",
+        "ครูกลุ่มสาระภาษาต่างประเทศ",
+        "ครูกิจกรรมพัฒนาผู้เรียน (แนะแนว)",
+        "ครูกิจกรรมพัฒนาผู้เรียน (ห้องสมุด)",
+        "เจ้าหน้าที่สำนักงาน",
+        "ลูกจ้างประจำ",
+        "ลูกจ้างชั่วคราว",
+        "กรรมการสถานศึกษาขั้นพื้นฐาน",
+        "กรรมการสมาคมศิษย์เก่า ผู้ปกครอง และอดีตครู",
+        "กรรมการเครือข่ายผู้ปกครอง",
+        "กรรมการสภานักเรียน",
+        "นักเรียน",
+      ];
+      let step = 0,
+        ans = {},
+        role = "",
+        rdrInst = null;
+      function init() {
+        document.getElementById("tstep").textContent = STEPS.length;
+        buildTrack();
+        buildPanels();
+        upNav();
+        upProg();
+      }
+      function buildTrack() {
+        document.getElementById("sttrack").innerHTML = STEPS.map(
+          (s, i) =>
+            `<div class="stitem" id="std-${i}" onclick="jump(${i})"><div class="stcircle">${i + 1}</div><div class="stlbl">${s.short}</div></div>${i < STEPS.length - 1 ? `<div class="stline" id="stl-${i}"></div>` : ""}`,
+        ).join("");
+      }
+      function buildPanels() {
+        const fns = [
+          infoPanel,
+          () => swotPanel("S"),
+          () => swotPanel("W"),
+          () => swotPanel("O"),
+          () => swotPanel("T"),
+          sugPanel,
+          cfmPanel,
+        ];
+        document.getElementById("mainWrap").innerHTML = fns
+          .map(
+            (fn, i) =>
+              `<div class="spanel${i === 0 ? " active" : ""}" id="pnl-${i}">${fn()}</div>`,
+          )
+          .join("");
+      }
+      function infoPanel() {
+        return `<div class="icard-intro"><h2>วัตถุประสงค์</h2><p>แบบสอบถามนี้จัดทำขึ้นเพื่อรวบรวมข้อมูล SWOT Analysis ของโรงเรียนคลองลานวิทยา งานนโยบายและแผนจะนำข้อมูลไปกำหนดวิสัยทัศน์ พันธกิจ เป้าหมาย และกลยุทธ์ของโรงเรียน ข้อมูลทุกชุดจะถูกเก็บเป็นความลับ</p></div><div class="icard"><h3>ตอนที่ 1 - ข้อมูลผู้ตอบแบบสอบถาม</h3><div class="frow"><div class="fgrp"><label>ชื่อ-นามสกุล <span>*</span></label><input type="text" id="fname" class="finput" placeholder="กรอกชื่อ-นามสกุล"><div class="ferr" id="ename">กรุณากรอกชื่อ-นามสกุล</div></div><div class="fgrp"><label>อีเมล <span>*</span></label><input type="email" id="femail" class="finput" placeholder="example@email.com"><div class="ferr" id="eemail">กรุณากรอกอีเมลที่ถูกต้อง</div></div></div><div class="fgrp"><label>สถานะผู้ตอบแบบสอบถาม <span>*</span></label><div class="ferr" id="erole" style="margin-bottom:8px">กรุณาเลือกสถานะของท่าน</div><div class="rgrid">${ROLES.map((r) => `<div class="ropt" onclick="pickRole('${r.replace(/'/g, "\\'")}',this)"><div class="rdot"></div>${r}</div>`).join("")}</div></div></div>`;
+      }
+      function swotPanel(type) {
+        const d = QDB[type];
+        const b = d.banner;
+        let lastCat = "",
+          qHtml = "";
+        d.qs.forEach((q) => {
+          if (q.cat !== lastCat) {
+            qHtml += `<div class="catdiv">${q.cat}</div>`;
+            lastCat = q.cat;
+          }
+          qHtml += `<div class="qcard" id="qc-${q.id}"><div class="qtop"><div class="qnum">${q.id.toUpperCase()}</div><div class="qlabel">${q.lbl}</div><div class="qdesc">${q.desc}</div></div><div class="crow"><button type="button" class="cbtn" id="bno-${q.id}" onclick="pick('${q.id}',false,'${type}')"><div class="cdot"></div>${d.no}</button><button type="button" class="cbtn" id="byes-${q.id}" onclick="pick('${q.id}',true,'${type}')"><div class="cdot"></div>${d.yes}</button></div><div class="cmtwrap" id="cw-${q.id}"><div class="cmtlabel" id="cl-${q.id}"></div><textarea class="cmttx" id="ct-${q.id}" placeholder="โปรดระบุรายละเอียด..." oninput="onCmt('${q.id}',this)"></textarea><div class="ccount" id="cc-${q.id}">0 ตัวอักษร</div></div></div>`;
+        });
+        return `<div class="banner ${b.cls}"><div class="bicon">${b.cls}</div><div class="btxt"><h2>${b.title}</h2><p>${b.desc}</p></div></div><div class="abadge" id="ab-${type}">ตอบแล้ว 0 / ${d.qs.length} ข้อ</div>${qHtml}`;
+      }
+      function sugPanel() {
+        return `<div class="banner O" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);border-color:#c4b5fd"><div class="bicon" style="background:#6366f1;font-size:14px">แนะ</div><div class="btxt"><h2 style="color:#4338ca">ตอนที่ 6 - ข้อเสนอแนะเพิ่มเติม</h2><p>กรุณาแสดงความคิดเห็นตามประเด็นคำถาม เพื่อประโยชน์ต่อการพัฒนาโรงเรียน</p></div></div><div class="sgcard"><h4>6.1 โครงการ / กิจกรรม / ปัจจัยที่ส่งเสริมความผูกพันระหว่างนักเรียน ครูและบุคลากรกับโรงเรียนคลองลานวิทยา</h4><textarea id="sg1" class="sgtx" placeholder="กรุณาแสดงความคิดเห็น..."></textarea></div><div class="sgcard"><h4>6.2 ความคาดหวังต่อโรงเรียน หรือความสำเร็จที่ต้องการให้เกิดขึ้นกับโรงเรียนคลองลานวิทยา</h4><textarea id="sg2" class="sgtx" placeholder="กรุณาแสดงความคิดเห็น..."></textarea></div><div class="sgcard"><h4>6.3 ข้อเสนอแนะอื่น ๆ (ถ้ามี)</h4><textarea id="sg3" class="sgtx" placeholder="ข้อเสนอแนะอื่นๆ (ถ้ามี)"></textarea></div>`;
+      }
+      function cfmPanel() {
+        return `<div class="banner S"><div class="bicon" style="font-size:20px">&#10003;</div><div class="btxt"><h2 style="color:#15803d">ยืนยันการส่งแบบสอบถาม</h2><p>ตรวจสอบข้อมูลก่อนกดส่ง หากต้องการแก้ไข กดปุ่ม "ย้อนกลับ"</p></div></div><div id="cfmData" class="cfbox"><p style="color:var(--muted);text-align:center;font-size:14px">กำลังโหลดสรุป...</p></div>`;
+      }
+      function pickRole(r, el) {
+        role = r;
+        document
+          .querySelectorAll(".ropt")
+          .forEach((x) => x.classList.remove("sel"));
+        el.classList.add("sel");
+        document.getElementById("erole").classList.remove("show");
+      }
+      function pick(qId, has, type) {
+        if (!ans[qId]) ans[qId] = { has: null, cmt: "" };
+        ans[qId].has = has;
+        const d = QDB[type];
+        document.getElementById(`byes-${qId}`).className =
+          "cbtn" + (has ? " sy" : "");
+        document.getElementById(`bno-${qId}`).className =
+          "cbtn" + (!has ? " sn" : "");
+        const card = document.getElementById(`qc-${qId}`);
+        card.classList.remove("ay", "an", "warn");
+        card.classList.add(has ? "ay" : "an");
+        // เปิดกล่องความคิดเห็นพร้อม animation
+        const cw = document.getElementById(`cw-${qId}`);
+        cw.classList.add("open");
+        const cl = document.getElementById(`cl-${qId}`);
+        cl.textContent = has ? d.cyes : d.cno;
+        cl.className = "cmtlabel " + (has ? "yes" : "no");
+        updateBadge(type);
+        upProg();
+      }
+      function onCmt(qId, el) {
+        if (!ans[qId]) ans[qId] = { has: null, cmt: "" };
+        ans[qId].cmt = el.value;
+        document.getElementById(`cc-${qId}`).textContent =
+          el.value.length + " ตัวอักษร";
+      }
+      function updateBadge(type) {
+        const qs = QDB[type].qs;
+        const done = qs.filter(
+          (q) => ans[q.id] && ans[q.id].has !== null,
+        ).length;
+        const b = document.getElementById(`ab-${type}`);
+        if (!b) return;
+        b.textContent = `ตอบแล้ว ${done} / ${qs.length} ข้อ`;
+        b.classList.toggle("full", done === qs.length);
+      }
+      function jump(i) {
+        if (i <= step) goTo(i);
+      }
+      function next() {
+        if (!validate()) return;
+        if (step < STEPS.length - 1) goTo(step + 1);
+      }
+      function prev() {
+        if (step > 0) goTo(step - 1);
+      }
+      function goTo(n) {
+        document.getElementById(`pnl-${step}`).classList.remove("active");
+        step = n;
+        document.getElementById(`pnl-${step}`).classList.add("active");
+        if (STEPS[step].id === "cfm") buildCfm();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        upNav();
+        upProg();
+      }
+      function upNav() {
+        document.getElementById("cstep").textContent = step + 1;
+        const last = step === STEPS.length - 1;
+        document.getElementById("bprev").style.display = step > 0 ? "" : "none";
+        document.getElementById("bnext").style.display = last ? "none" : "";
+        document.getElementById("bsub").style.display = last ? "" : "none";
+        STEPS.forEach((_, i) => {
+          const d = document.getElementById(`std-${i}`);
+          d.classList.remove("active", "done");
+          if (i < step) d.classList.add("done");
+          else if (i === step) d.classList.add("active");
+          if (i < STEPS.length - 1)
+            document
+              .getElementById(`stl-${i}`)
+              .classList.toggle("done", i < step);
+        });
+        document
+          .getElementById(`std-${step}`)
+          ?.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+            inline: "center",
+          });
+      }
+      function upProg() {
+        const allQ = Object.values(QDB).flatMap((d) => d.qs);
+        const done = allQ.filter(
+          (q) => ans[q.id] && ans[q.id].has !== null,
+        ).length;
+        const hasInfo =
+          document.getElementById("fname")?.value &&
+          document.getElementById("femail")?.value &&
+          role;
+        document.getElementById("hprog").style.width =
+          Math.round((done / allQ.length) * 80 + (hasInfo ? 20 : 0)) + "%";
+        document.getElementById("mprog").style.width =
+          Math.round(((step + 1) / STEPS.length) * 100) + "%";
+      }
+      function validate() {
+        const sid = STEPS[step].id;
+        if (sid === "info") {
+          let ok = true;
+          const n = document.getElementById("fname").value.trim();
+          const e = document.getElementById("femail").value.trim();
+          const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!n) {
+            document.getElementById("ename").classList.add("show");
+            document.getElementById("fname").classList.add("e");
+            ok = false;
+          } else {
+            document.getElementById("ename").classList.remove("show");
+            document.getElementById("fname").classList.remove("e");
+          }
+          if (!e || !re.test(e)) {
+            document.getElementById("eemail").classList.add("show");
+            document.getElementById("femail").classList.add("e");
+            ok = false;
+          } else {
+            document.getElementById("eemail").classList.remove("show");
+            document.getElementById("femail").classList.remove("e");
+          }
+          if (!role) {
+            document.getElementById("erole").classList.add("show");
+            ok = false;
+          }
+          if (!ok) notif("กรุณากรอกข้อมูลให้ครบถ้วน", "er");
+          return ok;
+        }
+        if (["S", "W", "O", "T"].includes(sid)) {
+          const missed = QDB[sid].qs.filter(
+            (q) => !ans[q.id] || ans[q.id].has === null,
+          );
+          if (missed.length) {
+            missed.forEach((q) => {
+              const c = document.getElementById(`qc-${q.id}`);
+              c.classList.add("warn");
+              setTimeout(() => c.classList.remove("warn"), 900);
+            });
+            document
+              .getElementById(`qc-${missed[0].id}`)
+              ?.scrollIntoView({ behavior: "smooth", block: "center" });
+            notif(`กรุณาตอบให้ครบ ยังขาดอีก ${missed.length} ข้อ`, "wn");
+            return false;
+          }
+        }
+        return true;
+      }
+      function buildCfm() {
+        Object.values(QDB)
+          .flatMap((d) => d.qs)
+          .forEach((q) => {
+            const ta = document.getElementById(`ct-${q.id}`);
+            if (ta) {
+              if (!ans[q.id]) ans[q.id] = { has: null, cmt: "" };
+              ans[q.id].cmt = ta.value.trim();
+            }
+          });
+        const nm = document.getElementById("fname")?.value || "";
+        const em = document.getElementById("femail")?.value || "";
+        const allQ = Object.values(QDB).flatMap((d) => d.qs);
+        const tc = allQ.filter((q) => ans[q.id]?.cmt?.trim()).length;
+        const sC = QDB.S.qs.filter((q) => ans[q.id]?.has).length;
+        const wC = QDB.W.qs.filter((q) => ans[q.id]?.has).length;
+        const oC = QDB.O.qs.filter((q) => ans[q.id]?.has).length;
+        const tC = QDB.T.qs.filter((q) => ans[q.id]?.has).length;
+        document.getElementById("cfmData").innerHTML =
+          `<div style="margin-bottom:16px"><div class="cfsec-title">ข้อมูลผู้ตอบ</div><div style="display:flex;flex-wrap:wrap;gap:8px">${[
+            ["ชื่อ-นามสกุล", nm],
+            ["อีเมล", em],
+            ["สถานะ", role],
+          ]
+            .map(
+              ([k, v]) =>
+                `<div style="flex:1;min-width:160px;background:var(--page);border-radius:var(--rs);padding:11px 13px"><div style="font-size:11px;color:var(--muted);margin-bottom:2px">${k}</div><div style="font-weight:700;font-size:13.5px">${v}</div></div>`,
+            )
+            .join(
+              "",
+            )}</div></div><div style="margin-bottom:16px"><div class="cfsec-title">สรุปคะแนน SWOT</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${[
+            ["จุดแข็ง S", sC, QDB.S.qs.length, "#f0fdf4", "#86efac", "#15803d"],
+            ["จุดอ่อน W", wC, QDB.W.qs.length, "#fff5f5", "#fca5a5", "#b91c1c"],
+            ["โอกาส O", oC, QDB.O.qs.length, "#eff6ff", "#93c5fd", "#1d4ed8"],
+            ["อุปสรรค T", tC, QDB.T.qs.length, "#fffbeb", "#fcd34d", "#b45309"],
+          ]
+            .map(
+              ([l, c, m, bg, bc, fc]) =>
+                `<div style="text-align:center;padding:12px 6px;background:${bg};border:2px solid ${bc};border-radius:var(--rs)"><div style="font-family:'Prompt',sans-serif;font-size:22px;font-weight:700;color:${fc}">${c}</div><div style="font-size:10.5px;color:var(--muted)">${l} / ${m}</div></div>`,
+            )
+            .join(
+              "",
+            )}</div></div><div style="background:var(--page);border-radius:var(--rs);padding:11px 13px;display:flex;gap:18px;flex-wrap:wrap;font-size:13px"><div><span style="color:var(--muted)">ตอบแล้ว </span><strong style="color:var(--primary)">${allQ.length}</strong><span style="color:var(--muted)"> ข้อ</span></div><div><span style="color:var(--muted)">มีความคิดเห็นเพิ่มเติม </span><strong style="color:var(--accent2)">${tc}</strong><span style="color:var(--muted)"> ข้อ</span></div></div>`;
+      }
+      async function doSubmit() {
+        Object.values(QDB)
+          .flatMap((d) => d.qs)
+          .forEach((q) => {
+            const ta = document.getElementById(`ct-${q.id}`);
+            if (ta) {
+              if (!ans[q.id]) ans[q.id] = { has: false, cmt: "" };
+              ans[q.id].cmt = ta.value.trim();
+            }
+          });
+        const payload = {
+          timestamp: new Date().toISOString(),
+          fullname: document.getElementById("fname").value.trim(),
+          email: document.getElementById("femail").value.trim(),
+          role,
+          answers: ans,
+          suggest1: document.getElementById("sg1")?.value.trim() || "",
+          suggest2: document.getElementById("sg2")?.value.trim() || "",
+          suggest3: document.getElementById("sg3")?.value.trim() || "",
+        };
+        document.getElementById("ldo").classList.add("show");
+        document.getElementById("bsub").disabled = true;
+        try {
+          const encoded = encodeURIComponent(JSON.stringify(payload));
+          await fetch(`${SCRIPT_URL}?action=submit&data=${encoded}`, {
+            method: "GET",
+            mode: "no-cors",
+          });
+          showSuccess(payload);
+        } catch (e) {
+          try {
+            const encoded = encodeURIComponent(JSON.stringify(payload));
+            await new Promise((res) => {
+              const img = new Image();
+              img.onload = img.onerror = res;
+              img.src = `${SCRIPT_URL}?action=submit&data=${encoded}`;
+              setTimeout(res, 3000);
+            });
+            showSuccess(payload);
+          } catch (e2) {
+            notif("เกิดข้อผิดพลาด กรุณาลองใหม่", "er");
+            document.getElementById("bsub").disabled = false;
+          }
+        } finally {
+          document.getElementById("ldo").classList.remove("show");
+        }
+      }
+      function showSuccess(payload) {
+        document.getElementById("fscr").style.display = "none";
+        document.getElementById("bnav").style.display = "none";
+        document.querySelector(".stnav").style.display = "none";
+        document.getElementById("sscr").style.display = "block";
+        window.scrollTo(0, 0);
+        const mS = QDB.S.qs.length,
+          mW = QDB.W.qs.length,
+          mO = QDB.O.qs.length,
+          mT = QDB.T.qs.length;
+        const sC = QDB.S.qs.filter((q) => payload.answers[q.id]?.has).length;
+        const wC = QDB.W.qs.filter((q) => payload.answers[q.id]?.has).length;
+        const oC = QDB.O.qs.filter((q) => payload.answers[q.id]?.has).length;
+        const tC = QDB.T.qs.filter((q) => payload.answers[q.id]?.has).length;
+        document.getElementById("sGrid").innerHTML = [
+          ["s", "จุดแข็ง (S)", sC, mS],
+          ["w", "จุดอ่อน (W)", wC, mW],
+          ["o", "โอกาส (O)", oC, mO],
+          ["t", "อุปสรรค (T)", tC, mT],
+        ]
+          .map(
+            ([c, l, n, m]) =>
+              `<div class="si ${c}"><div class="snum">${n}</div><div class="slbl">${l}<br><small>จาก ${m}</small></div></div>`,
+          )
+          .join("");
+        const ctx = document.getElementById("rdr").getContext("2d");
+        if (rdrInst) rdrInst.destroy();
+        rdrInst = new Chart(ctx, {
+          type: "radar",
+          data: {
+            labels: ["จุดแข็ง (S)", "จุดอ่อน (W)", "โอกาส (O)", "อุปสรรค (T)"],
+            datasets: [
+              {
+                label: payload.fullname || "ผลของท่าน",
+                data: [
+                  Math.round((sC / mS) * 100),
+                  Math.round((wC / mW) * 100),
+                  Math.round((oC / mO) * 100),
+                  Math.round((tC / mT) * 100),
+                ],
+                backgroundColor: "rgba(0,87,168,0.14)",
+                borderColor: "#0057A8",
+                borderWidth: 2.5,
+                pointBackgroundColor: "#0057A8",
+                pointRadius: 5,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: {
+              r: {
+                beginAtZero: true,
+                max: 100,
+                ticks: { stepSize: 25, font: { size: 11 } },
+                pointLabels: { font: { size: 13, family: "Sarabun" } },
+                grid: { color: "rgba(0,87,168,0.1)" },
+              },
+            },
+            plugins: {
+              legend: { labels: { font: { family: "Sarabun", size: 13 } } },
+            },
+          },
+        });
+      }
+      function resetAll() {
+        ans = {};
+        role = "";
+        step = 0;
+        document.getElementById("fscr").style.display = "";
+        document.getElementById("bnav").style.display = "";
+        document.querySelector(".stnav").style.display = "";
+        document.getElementById("sscr").style.display = "none";
+        document.getElementById("bsub").disabled = false;
+        buildPanels();
+        upNav();
+        upProg();
+        window.scrollTo(0, 0);
+      }
+      function notif(msg, type = "ok") {
+        const n = document.getElementById("notif");
+        n.textContent = msg;
+        n.className = `notif ${type}`;
+        clearTimeout(n._t);
+        n._t = setTimeout(() => {
+          n.className = "notif";
+        }, 3800);
+      }
+      init();
+    </script>
+  </body>
+</html>
